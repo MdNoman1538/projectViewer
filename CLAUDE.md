@@ -18,7 +18,7 @@ Instructions for AI coding agents **developing** projectViewer. Humans: see [CON
 
 **Explain the why, what, how and where** of new concepts and decisions, not just the code. The docs double as a learning record.
 
-**This repository is public.** Never put details of the projects it is used on into code, tests, docs or commit messages. Use made-up fixture projects (shops, libraries, etc.) in tests and examples.
+**This repository is public.** Never put details of the projects it is used on into code, tests, docs or commit messages. Use made-up fixture projects (shops, libraries, etc.) in tests and examples. **One exception, chosen by the owner:** the hosted demo (`demo/build.sh`) may show the owner's own *public* repositories (Finland-Road-Risk-Intelligence, projectViewer), cloned fresh from GitHub so only already-published content goes in. Nothing else.
 
 Read before non-trivial work: [docs/roadmap.md](docs/roadmap.md), [docs/project-status.md](docs/project-status.md), [docs/decisions/](docs/decisions/).
 

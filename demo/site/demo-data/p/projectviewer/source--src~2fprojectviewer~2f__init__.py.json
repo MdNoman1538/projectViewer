@@ -1,0 +1,1 @@
+{"file":"src/projectviewer/__init__.py","lines":["\"\"\"projectViewer: a live, explorable map of a codebase.\"\"\"","","__version__ = \"0.1.0\""]}

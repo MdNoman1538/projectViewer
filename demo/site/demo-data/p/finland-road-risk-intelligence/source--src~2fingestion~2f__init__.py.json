@@ -1,0 +1,1 @@
+{"file":"src/ingestion/__init__.py","lines":["\"\"\"Data ingestion: raw open crash data (CSV) into the DuckDB spatial warehouse.\"\"\""]}

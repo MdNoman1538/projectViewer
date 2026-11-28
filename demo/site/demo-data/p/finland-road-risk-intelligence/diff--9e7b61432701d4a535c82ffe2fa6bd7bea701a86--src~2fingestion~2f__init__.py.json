@@ -1,0 +1,1 @@
+{"file":"src/ingestion/__init__.py","diff":"diff --git a/src/ingestion/__init__.py b/src/ingestion/__init__.py\nnew file mode 100644\nindex 0000000..78f03fd\n--- /dev/null\n+++ b/src/ingestion/__init__.py\n@@ -0,0 +1 @@\n+\"\"\"Data ingestion: raw open crash data (CSV) into the DuckDB spatial warehouse.\"\"\"\n"}
