@@ -1,0 +1,1 @@
+{"file":"src/i18n/__init__.py","diff":"diff --git a/src/i18n/__init__.py b/src/i18n/__init__.py\nindex 154d31b..9c57969 100644\n--- a/src/i18n/__init__.py\n+++ b/src/i18n/__init__.py\n@@ -14,4 +14,4 @@ __all__ = [\n     \"translate_lighting\",\n     \"translate_vehicle\",\n     \"translate_accident_type\",\n-]\n\\ No newline at end of file\n+]\n"}

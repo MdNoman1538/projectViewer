@@ -1,13 +1,16 @@
 # Hosted demo
 
-A read-only snapshot of the viewer showing a **made-up sample project** (a small bookshop), for
-people who want to see projectViewer before installing it. The real tool runs on your machine and
+A read-only snapshot of the viewer for people who want to see projectViewer before installing it.
+It shows three projects (switch at the top):
+- **Finland-Road-Risk-Intelligence** and **projectViewer**: the owner's own public repositories,
+  cloned fresh from GitHub by `build.sh`, so only already-published code and history are included;
+- **bookshop**: a made-up sample (`make_sample.py`). The real tool runs on your machine and
 maps your own code; a hosted page cannot, so this shows a frozen example instead.
 
 | File | Purpose |
 |---|---|
 | `make_sample.py` | Writes the sample project and its git history (fixed dates and author, so the output is stable) |
-| `build.sh` | Sample project → `projectviewer export` → `site/` |
+| `build.sh` | Clone the two public repos + write the sample → `projectviewer export` → `site/` |
 | `site/` | The static site (committed, generated: never edit by hand) |
 | `vercel.json` | Serve `site/` as is, with no build step |
 

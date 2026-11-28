@@ -1,0 +1,1 @@
+{"file":"scripts/exploration/spatial_query_demo.py","diff":"diff --git a/src/spatial/test_spatial_query.py b/scripts/exploration/spatial_query_demo.py\nsimilarity index 100%\nrename from src/spatial/test_spatial_query.py\nrename to scripts/exploration/spatial_query_demo.py\n"}

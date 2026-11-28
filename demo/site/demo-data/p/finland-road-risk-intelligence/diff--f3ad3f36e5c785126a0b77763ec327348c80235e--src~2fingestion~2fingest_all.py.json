@@ -1,0 +1,1 @@
+{"file":"src/ingestion/ingest_all.py","diff":"diff --git a/src/spatial/ingest_all.py b/src/ingestion/ingest_all.py\nsimilarity index 100%\nrename from src/spatial/ingest_all.py\nrename to src/ingestion/ingest_all.py\n"}

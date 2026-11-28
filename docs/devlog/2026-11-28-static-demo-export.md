@@ -43,3 +43,21 @@ too. Two consecutive `demo/build.sh` runs were compared with `diff -rq` and were
 - Headless Chrome against `python -m http.server`: the map loaded (4 folders, 11 files,
   2 endpoints, 2 tables, 36 % of functions reached by tests, 1 live change). A commit view loaded
   its change set. Every data request returned 200.
+
+## The owner's own projects in the demo
+
+The owner asked for their real projects in the hosted demo, not only the bookshop. They chose
+the two that projectViewer can fully map (both Python): Finland-Road-Risk-Intelligence and projectViewer.
+PR World is mostly C#, and the learning site is Astro/TypeScript.
+
+- **An exception to "never put details of the projects it is used on" in this repo, decided by the owner.**
+  It is limited to their *public* repositories, and it is written into CLAUDE.md.
+- `build.sh` exports **fresh clones from GitHub**, not the local working copies. The snapshot can therefore
+  only contain what is already published: no uncommitted work, and no paths from the owner's machine.
+- **Measured:** 3 projects, 419 data files, 3.9 MB. In headless Chrome, both real projects rendered
+  (Road Risk: 30 files, 61 functions, 70 tests; projectViewer: 22 files, 120 functions, 79 tests), and
+  the only 404 was the favicon.
+- **Found:** old Road Risk commits contain a hard-coded `/Users/…/RoadAccident` database path, from before
+  `src/core/paths.py`. It is already in the public history, so the diffs are left as they are: rewriting
+  them would misrepresent the history.
+- **A snapshot does not update by itself:** run `demo/build.sh` and commit to refresh it.

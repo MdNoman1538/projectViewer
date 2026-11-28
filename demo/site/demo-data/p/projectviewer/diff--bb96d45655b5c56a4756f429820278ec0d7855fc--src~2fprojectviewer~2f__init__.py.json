@@ -1,0 +1,1 @@
+{"file":"src/projectviewer/__init__.py","diff":"diff --git a/src/projectviewer/__init__.py b/src/projectviewer/__init__.py\nnew file mode 100644\nindex 0000000..fa8f147\n--- /dev/null\n+++ b/src/projectviewer/__init__.py\n@@ -0,0 +1,3 @@\n+\"\"\"projectViewer: a live, explorable map of a codebase.\"\"\"\n+\n+__version__ = \"0.1.0\"\n"}
