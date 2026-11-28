@@ -1,0 +1,1 @@
+{"file":"bookshop/orders/pricing.py","lines":["VAT = 0.10  # books","","","def line_price(book, quantity):","    return round(book[2] * quantity * (1 + VAT), 2)"]}

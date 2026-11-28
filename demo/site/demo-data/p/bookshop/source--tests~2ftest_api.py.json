@@ -1,0 +1,1 @@
+{"file":"tests/test_api.py","lines":["from fastapi.testclient import TestClient","","from bookshop.api import app","","client = TestClient(app)","","","def test_books_are_listed():","    assert client.get(\"/books\").status_code == 200"]}

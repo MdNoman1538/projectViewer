@@ -1,0 +1,1 @@
+{"file":"bookshop/orders/pricing.py","diff":"diff --git a/bookshop/pricing.py b/bookshop/orders/pricing.py\nsimilarity index 100%\nrename from bookshop/pricing.py\nrename to bookshop/orders/pricing.py\n"}

@@ -1,0 +1,1 @@
+{"file":"tests/test_pricing.py","diff":"diff --git a/tests/test_pricing.py b/tests/test_pricing.py\nindex 2cd9d66..cce72e6 100644\n--- a/tests/test_pricing.py\n+++ b/tests/test_pricing.py\n@@ -1,4 +1,4 @@\n-from bookshop.pricing import line_price\n+from bookshop.orders.pricing import line_price\n \n \n def test_vat_is_added():\n"}

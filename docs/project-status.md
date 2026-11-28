@@ -10,7 +10,8 @@
 | Pass 2: linking | `src/projectviewer/analyzers/python/resolve.py` | Resolves imports (incl. re-exports via `__init__.py`, src-layout names), `self`, inheritance, type inference (constructors, annotations, return types, module globals, pytest fixtures). Classifies every call as linked / external / builtin / unresolved. |
 | Cache | `src/projectviewer/cache.py` | Content-addressed per-file cache in `~/.cache/projectviewer`, written atomically |
 | Mapper | `src/projectviewer/analyzers/python/mapper.py` | File discovery (git-aware), parallel parsing for ≥64 cache misses with serial fallback, world assembly |
-| CLI | `src/projectviewer/cli.py` | `map`, `serve`, `add`, `remove`, `list` |
+| CLI | `src/projectviewer/cli.py` | `map`, `serve`, `add`, `remove`, `list`, `export` |
+| Static export / hosted demo | `src/projectviewer/export.py`, `demo/` | `projectviewer export` saves the real server's answers as files plus a fetch shim in `index.html`, so the viewer runs on any static host. `demo/` holds a made-up bookshop sample and its committed snapshot, deployed on Vercel (root directory `demo`). Byte-identical on rebuild. |
 | Change sets | `src/projectviewer/changes.py` | Commit vs parent, or working copy vs HEAD: changed / new / moved (git -M, plus plain `mv` by content similarity) / removed, upstream and downstream impact (4 steps), change notes from commit messages, per-file diffs |
 | Projects | `src/projectviewer/registry.py` | Subscribed projects in `~/.config/projectviewer/projects.json` |
 | Tests | `tests/` | 34 Python tests (cartographer + server) on small made-up fixture projects |

@@ -1,0 +1,1 @@
+{"file":"bookshop/orders/checkout.py","lines":["from bookshop.db import execute","from bookshop.orders.cart import Cart","","","def place_order(cart: Cart, customer):","    execute(\"INSERT INTO orders (customer, total) VALUES (?, ?)\", customer, cart.total())"]}

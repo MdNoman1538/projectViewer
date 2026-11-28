@@ -1,0 +1,1 @@
+{"file":"bookshop/orders/cart.py","diff":"diff --git a/bookshop/orders/cart.py b/bookshop/orders/cart.py\nindex f162e39..9c49fd4 100644\n--- a/bookshop/orders/cart.py\n+++ b/bookshop/orders/cart.py\n@@ -1,5 +1,5 @@\n from bookshop.catalog.books import find_book\n-from bookshop.pricing import line_price\n+from bookshop.orders.pricing import line_price\n \n \n class Cart:\n"}

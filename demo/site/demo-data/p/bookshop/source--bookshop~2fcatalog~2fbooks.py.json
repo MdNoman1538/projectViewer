@@ -1,0 +1,1 @@
+{"file":"bookshop/catalog/books.py","lines":["from bookshop.db import query","","","def find_book(isbn):","    return query(\"SELECT isbn, title, price FROM books WHERE isbn = ?\", isbn)","","","def search(text):","    return query(\"SELECT isbn, title, price FROM books WHERE title LIKE ?\", f\"%{text}%\")"]}

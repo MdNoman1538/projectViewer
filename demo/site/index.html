@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+(() => {
+  const real = window.fetch.bind(window);
+  const safe = (s) => s.replace(/[^A-Za-z0-9._-]/g, (c) => "~" + c.charCodeAt(0).toString(16));
+  window.fetch = (input, init) => {
+    const u = new URL(typeof input === "string" ? input : input.url, location.href);
+    const m = u.pathname.match(/\/api\/(?:projects|p\/([^/]+)\/(\w+))$/);
+    if (!m) return real(input, init);
+    let key = "projects";
+    if (m[1]) {
+      const q = u.searchParams;
+      key = "p/" + safe(decodeURIComponent(m[1])) + "/" +
+        safe(m[2] + (m[2] !== "events" && q.get("ref") ? "--" + q.get("ref") : "") + (q.get("file") ? "--" + q.get("file") : ""));
+    }
+    return real(new URL("demo-data/" + key + ".json", document.baseURI), init);
+  };
+})();
+</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>projectViewer</title>
+    <script type="module" crossorigin src="./assets/index-CEPA6HsM.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-dOpt50YO.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

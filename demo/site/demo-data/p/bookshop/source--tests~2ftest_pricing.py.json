@@ -1,0 +1,1 @@
+{"file":"tests/test_pricing.py","lines":["from bookshop.orders.pricing import line_price","","","def test_vat_is_added():","    assert line_price((\"1\", \"A book\", 10.0), 2) == 22.0"]}

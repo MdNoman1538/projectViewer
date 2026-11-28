@@ -1,0 +1,1 @@
+{"file":"tests/test_pricing.py","diff":"diff --git a/tests/test_pricing.py b/tests/test_pricing.py\nnew file mode 100644\nindex 0000000..2cd9d66\n--- /dev/null\n+++ b/tests/test_pricing.py\n@@ -0,0 +1,5 @@\n+from bookshop.pricing import line_price\n+\n+\n+def test_vat_is_added():\n+    assert line_price((\"1\", \"A book\", 10.0), 2) == 22.0\n"}
