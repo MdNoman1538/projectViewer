@@ -1,0 +1,1 @@
+{"file":"bookshop/pricing.py","diff":"diff --git a/bookshop/pricing.py b/bookshop/pricing.py\nindex 0f8dac7..e0386a8 100644\n--- a/bookshop/pricing.py\n+++ b/bookshop/pricing.py\n@@ -1,2 +1,5 @@\n+VAT = 0.10  # books\n+\n+\n def line_price(book, quantity):\n-    return book[2] * quantity\n+    return round(book[2] * quantity * (1 + VAT), 2)\n"}

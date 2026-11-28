@@ -1,0 +1,1 @@
+{"file":"bookshop/db.py","lines":["import sqlite3","","DB = \"bookshop.sqlite\"","","","def query(sql, *args):","    with sqlite3.connect(DB) as con:","        return con.execute(sql, args).fetchall()","","","def execute(sql, *args):","    with sqlite3.connect(DB) as con:","        con.execute(sql, args)"]}

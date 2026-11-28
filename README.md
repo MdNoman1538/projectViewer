@@ -9,6 +9,8 @@ A live, explorable map of your codebase that shows what every change touches, wh
 - **See the reason behind each change.** Commit messages with a `Changes:` section put a note on each changed function.
 - **Watch the AI work.** With Claude Code, a live feed of every file the agent edits; "follow activity" flies to it.
 
+**Try it first:** a hosted, read-only demo with a made-up sample project is built from [demo/](demo/README.md).
+
 Everything runs **on your machine** (`127.0.0.1`); nothing is sent anywhere.
 
 ## Quick start

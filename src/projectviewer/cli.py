@@ -47,6 +47,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--open", action="store_true", help="open the browser")
     s.add_argument("--cache-dir", type=Path, help="cache location (default: ~/.cache/projectviewer)")
+    x = sub.add_parser(
+        "export", help="Write a read-only static snapshot of the viewer for these repositories (hosted demo)"
+    )
+    x.add_argument("roots", type=Path, nargs="+", help="repositories to include (their code is published)")
+    x.add_argument("-o", "--output", type=Path, required=True, help="folder to write (replaced)")
     a = sub.add_parser("add", help="Subscribe a repository (shown in the viewer)")
     a.add_argument("root", type=Path)
     r = sub.add_parser("remove", help="Unsubscribe a repository (by id or path)")
@@ -84,6 +89,16 @@ def main(argv: list[str] | None = None) -> int:
         "hook", help="Claude Code hook: report AI activity to the viewer (reads the event on stdin)"
     )
     args = ap.parse_args(argv)
+
+    if args.cmd == "export":
+        from projectviewer.export import export_static
+
+        for root in args.roots:
+            if not root.is_dir():
+                ap.error(f"not a directory: {root}")
+        counts = export_static(args.roots, args.output)
+        print(f"exported {counts['projects']} project(s), {counts['files']} data files -> {args.output}")
+        return 0
 
     if args.cmd in ("add", "remove", "list"):
         from projectviewer import registry

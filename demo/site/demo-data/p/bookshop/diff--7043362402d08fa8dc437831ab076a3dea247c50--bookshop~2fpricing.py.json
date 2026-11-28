@@ -1,0 +1,1 @@
+{"file":"bookshop/pricing.py","diff":"diff --git a/bookshop/pricing.py b/bookshop/pricing.py\nnew file mode 100644\nindex 0000000..0f8dac7\n--- /dev/null\n+++ b/bookshop/pricing.py\n@@ -0,0 +1,2 @@\n+def line_price(book, quantity):\n+    return book[2] * quantity\n"}
