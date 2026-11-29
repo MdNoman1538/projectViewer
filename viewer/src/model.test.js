@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { curve, curve3d, fit } from "./layout.js";
-import { ancestors, descendants, groupLinks, indexWorld, linksFor, search } from "./model.js";
+import { ancestors, changesButton, descendants, groupLinks, indexWorld, linksFor, search } from "./model.js";
 
 const node = (id, kind, name, parent, group, attrs = {}) => ({ id, kind, name, parent, group, file: "x.py", line: 1, end_line: 5, attrs });
 const edge = (source, target, kind = "calls") => ({ source, target, kind, certainty: "proven", count: 1 });
@@ -89,4 +89,14 @@ test("tests that call an API over HTTP reach the endpoint's handler directly", (
   });
   assert.ok(ix.testedDirect.has("py:api.handler"));
   assert.ok(ix.testedReach.has("py:core.work"));
+});
+
+test("the Changes button is an on/off switch: lit means a second click clears everything", () => {
+  // Nothing open: open the list.
+  assert.deepEqual(changesButton({ drawer: false, changeRef: null }), { drawer: true, changeRef: null });
+  // List open, nothing picked: close it.
+  assert.deepEqual(changesButton({ drawer: true, changeRef: null }), { drawer: false, changeRef: null });
+  // A change is marked on the map (list open or closed): the click unmarks it.
+  assert.deepEqual(changesButton({ drawer: true, changeRef: "abc123" }), { drawer: false, changeRef: null });
+  assert.deepEqual(changesButton({ drawer: false, changeRef: "working" }), { drawer: false, changeRef: null });
 });

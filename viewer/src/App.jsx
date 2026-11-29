@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityFeed, ChangesDrawer, changedCode, TourBar, tourSteps } from "./Changes.jsx";
 import { layoutLevel } from "./layout.js";
 import MapView from "./MapView.jsx";
-import { indexWorld } from "./model.js";
+import { changesButton, indexWorld } from "./model.js";
 import Panel from "./Panel.jsx";
 import { blockDeps, buildTree, changeMarks, levelLinks, treeAncestors } from "./tree.js";
 import { fitView } from "./view.js";
@@ -300,6 +300,15 @@ export default function App() {
     const t = setTimeout(() => showStep(tour + 1), TOUR_MS);
     return () => clearTimeout(t);
   }, [playing, tour, steps.length, showStep]);
+  const toggleChanges = () => {
+    const next = changesButton({ drawer, changeRef });
+    setDrawer(next.drawer);
+    if (next.changeRef !== changeRef) {
+      setChangeRef(next.changeRef);
+      setTour(null);
+      setPlaying(false);
+    }
+  };
   const pickChange = (ref) => {
     setChangeRef(ref === changeRef ? null : ref);
     setTour(null);
@@ -361,7 +370,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button type="button" className={`changes-btn ${drawer || changeRef ? "on" : ""}`} onClick={() => setDrawer((d) => !d)} title="What changed, where, why and what it affects">
+        <button type="button" className={`changes-btn ${drawer || changeRef ? "on" : ""}`} onClick={toggleChanges} title="What changed, where, why and what it affects">
           Changes{liveCount > 0 && <span className="pill">{liveCount} live</span>}
         </button>
         <button type="button" className="mode" title="Switch between the 2.5D city and the flat map" onClick={() => setMode((m) => (m === "3d" ? "2d" : "3d"))}>

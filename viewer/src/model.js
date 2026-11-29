@@ -127,3 +127,10 @@ export function search(ix, query, limit = 12) {
     )
     .slice(0, limit);
 }
+
+// The Changes button is an on/off switch. It is lit while the list is open or a change is marked on
+// the map; clicking it then closes the list AND unmarks the change. Unlit, it opens the list.
+// (The list's own "close" link only hides the list and keeps the change marked.)
+export function changesButton({ drawer, changeRef }) {
+  return drawer || changeRef ? { drawer: false, changeRef: null } : { drawer: true, changeRef: null };
+}
