@@ -52,6 +52,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     x.add_argument("roots", type=Path, nargs="+", help="repositories to include (their code is published)")
     x.add_argument("-o", "--output", type=Path, required=True, help="folder to write (replaced)")
+    x.add_argument(
+        "--replay",
+        type=Path,
+        action="append",
+        default=[],
+        help="a recorded session (`projectviewer record`) to replay in the demo; repeatable",
+    )
+    rc = sub.add_parser(
+        "record", help="Serve one repository and record the AI session in it, for the hosted demo's replay"
+    )
+    rc.add_argument("root", type=Path, help="repository you are about to work on with Claude Code")
+    rc.add_argument("-o", "--output", type=Path, required=True, help="session file to write (JSON Lines)")
+    rc.add_argument("--title", default="", help='name shown in the demo, e.g. "A bug fix"')
+    rc.add_argument("--port", type=int, default=8765)
+    rc.add_argument("--cache-dir", type=Path, help="cache location (default: ~/.cache/projectviewer)")
     a = sub.add_parser("add", help="Subscribe a repository (shown in the viewer)")
     a.add_argument("root", type=Path)
     r = sub.add_parser("remove", help="Unsubscribe a repository (by id or path)")
@@ -96,8 +111,36 @@ def main(argv: list[str] | None = None) -> int:
         for root in args.roots:
             if not root.is_dir():
                 ap.error(f"not a directory: {root}")
-        counts = export_static(args.roots, args.output)
+        counts = export_static(args.roots, args.output, replays=args.replay)
         print(f"exported {counts['projects']} project(s), {counts['files']} data files -> {args.output}")
+        return 0
+
+    if args.cmd == "record":
+        from projectviewer.record import Recorder
+        from projectviewer.server import make_server
+
+        if not args.root.is_dir():
+            ap.error(f"not a directory: {args.root}")
+        if args.output.exists():
+            ap.error(f"{args.output} exists: choose a new file (a session is one recording)")
+        try:
+            rec = Recorder(args.root, args.output, title=args.title)
+        except ValueError as exc:
+            ap.error(str(exc))
+        srv = make_server([args.root], port=args.port, cache=Cache(args.cache_dir), recorder=rec)
+        url = f"http://127.0.0.1:{srv.server_address[1]}"
+        print(
+            f"recording AI activity in {rec.root.name} -> {args.output}\n"
+            f"viewer: {url}   Work with Claude Code as usual; Ctrl+C to stop.\n"
+            "Read the file before you publish it: it contains your prompts.",
+            file=sys.stderr,
+        )
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            srv.server_close()
         return 0
 
     if args.cmd in ("add", "remove", "list"):
