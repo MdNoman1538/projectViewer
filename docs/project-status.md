@@ -57,7 +57,7 @@ Apple M3 (8 cores), Python 3.12, best of N runs.
 | 1 | The pandas world is **31 MB** of JSON, too much for the browser at once | Phase 2: compressed transport + load each group on demand |
 | 2 | Linking (pass 2) re-runs over the whole project, ~0.9 s on pandas | Phase 4: keep facts in memory in the service; re-link incrementally if needed |
 | 3 | The warm path re-reads every cache entry (~0.9 s on pandas) | Phase 4: in-memory facts; skip unchanged files by mtime + size (like git's index) |
-| 4 | SQL is detected only in UPPERCASE keywords. SQL inside test fixtures and registered DataFrames show up as tables. | Accepted; certainty is `pattern` |
+| 4 | ✅ Lowercase SQL is now found when the whole string is a statement (`select * from orders`), not a sentence. Still: SQL inside test fixtures and registered DataFrames show up as tables. | Accepted; certainty is `pattern` |
 | 5 | Imports inside functions are treated as module-wide | Accepted approximation |
 | 6 | ✅ Fixed in PR #3: nested functions are registered (LOCAL), literal-typed values count as builtin, and "% linked" counts only project-looking calls | Done |
 | 8 | **Python only.** Projects in other languages get live changes and the activity feed, but an almost empty map | Planned: language-neutral analysers behind the world format (ADR-0002) |

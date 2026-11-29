@@ -47,34 +47,49 @@ def is_test_path(path: str) -> bool:
 # ---------------------------------------------------------------- SQL table references (certainty: pattern)
 
 _NAME = r"([A-Za-z_][\w.]*)\b"
-_SQL_HINT = re.compile(
-    r"\b(SELECT|INSERT|CREATE|UPDATE|DELETE|DROP|ALTER)\b"
-)  # uppercase SQL only (documented limit)
-_READ = re.compile(r"\b(?:FROM|JOIN)\s+" + _NAME + r"(?!\s*\()")
-_WRITES = [
-    re.compile(r"\bINSERT\s+INTO\s+" + _NAME),
-    re.compile(
-        r"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:TEMP(?:ORARY)?\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?" + _NAME
-    ),
-    re.compile(r"\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?\w+\s+ON\s+" + _NAME),
-    re.compile(r"\bDROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?" + _NAME),
-    re.compile(r"\bALTER\s+TABLE\s+" + _NAME),
-    re.compile(r"\bUPDATE\s+" + _NAME + r"\s+SET\b"),
-    re.compile(r"\bDELETE\s+FROM\s+" + _NAME),
-]
-_CTE = re.compile(r"(?:\bWITH\s+(?:RECURSIVE\s+)?|,\s*)([A-Za-z_]\w*)\s+AS\s*\(")
+_SQL_HINT = re.compile(r"\b(SELECT|INSERT|CREATE|UPDATE|DELETE|DROP|ALTER)\b")  # UPPERCASE, anywhere
+# Lowercase SQL counts only when the string IS a statement: it starts with a keyword and has no
+# sentence punctuation. "select * from orders" is SQL; "Select a size from the list." is not.
+_SQL_START = re.compile(r"^\s*\(?\s*(?:select|insert|update|delete|create|drop|alter|with)\s", re.I)
+_SENTENCE = re.compile(r"[.!?](?:\s|$)")
+
+
+def _patterns(flags: int):
+    read = re.compile(r"\b(?:FROM|JOIN)\s+" + _NAME + r"(?!\s*\()", flags)
+    writes = [
+        re.compile(r"\bINSERT\s+INTO\s+" + _NAME, flags),
+        re.compile(
+            r"\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:TEMP(?:ORARY)?\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?" + _NAME,
+            flags,
+        ),
+        re.compile(r"\bCREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?\w+\s+ON\s+" + _NAME, flags),
+        re.compile(r"\bDROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?" + _NAME, flags),
+        re.compile(r"\bALTER\s+TABLE\s+" + _NAME, flags),
+        re.compile(r"\bUPDATE\s+" + _NAME + r"\s+SET\b", flags),
+        re.compile(r"\bDELETE\s+FROM\s+" + _NAME, flags),
+    ]
+    cte = re.compile(r"(?:\bWITH\s+(?:RECURSIVE\s+)?|,\s*)([A-Za-z_]\w*)\s+AS\s*\(", flags)
+    return read, writes, cte
+
+
+_UPPER = _patterns(0)  # SQL found by an UPPERCASE keyword: match keywords exactly as before
+_ANY = _patterns(re.IGNORECASE)  # a whole lowercase (or mixed) statement
 _NOT_TABLES = {"SELECT", "VALUES", "LATERAL", "UNNEST", "TABLE"}
 
 
 def sql_tables(text: str) -> list[tuple[str, str]]:
     """[(table, 'reads'|'writes')] found in one SQL string."""
-    if not _SQL_HINT.search(text):
+    if _SQL_HINT.search(text):
+        read, writes, cte = _UPPER
+    elif _SQL_START.match(text) and not _SENTENCE.search(text):
+        read, writes, cte = _ANY
+    else:
         return []
-    ctes = {m.group(1).lower() for m in _CTE.finditer(text)}
+    ctes = {m.group(1).lower() for m in cte.finditer(text)}
     found: list[tuple[str, str]] = []
-    for rx in _WRITES:
+    for rx in writes:
         found += [(m.group(1), "writes") for m in rx.finditer(text)]
-    for m in _READ.finditer(text):
+    for m in read.finditer(text):
         if text[: m.start()].rstrip().upper().endswith("DELETE"):
             continue  # DELETE FROM x is a write, already counted
         found.append((m.group(1), "reads"))

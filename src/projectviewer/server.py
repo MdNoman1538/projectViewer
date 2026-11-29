@@ -124,7 +124,9 @@ def make_server(
     web_dir: Path | None = None,
     cache: Cache | None = None,
     ids: list[str] | None = None,
+    recorder=None,
 ) -> ThreadingHTTPServer:
+    """`recorder` (record.Recorder) is told about every event accepted for its project."""
     roots = [roots] if isinstance(roots, (str, Path)) else list(roots)
     projects: dict[str, Project] = {}
     for i, root in enumerate(roots):
@@ -150,6 +152,8 @@ def make_server(
                     clean["file"] = where_path.relative_to(p.root).as_posix()
                 p.events.append(clean)
                 p.last_activity = now
+                if recorder is not None and recorder.root == p.root:
+                    recorder.step(clean)
                 return True
         return False
 

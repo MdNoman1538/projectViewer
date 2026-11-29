@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityFeed, ChangesDrawer, changedCode, TourBar, tourSteps } from "./Changes.jsx";
 import { layoutLevel } from "./layout.js";
 import MapView from "./MapView.jsx";
-import { indexWorld } from "./model.js";
+import { changesButton, indexWorld } from "./model.js";
 import Panel from "./Panel.jsx";
 import { blockDeps, buildTree, changeMarks, levelLinks, treeAncestors } from "./tree.js";
 import { fitView } from "./view.js";
@@ -132,6 +132,8 @@ export default function App() {
   const [tour, setTour] = useState(null); // index into the tour steps, or null
   const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState("");
+  // Simulations: recorded AI sessions the hosted demo can replay (none when running locally).
+  const [sims, setSims] = useState([]);
   const [viewState, setViewState] = useState(null);
 
   // ---------------------------------------------------------------- which project
@@ -300,6 +302,37 @@ export default function App() {
     const t = setTimeout(() => showStep(tour + 1), TOUR_MS);
     return () => clearTimeout(t);
   }, [playing, tour, steps.length, showStep]);
+  const playSim = useCallback(
+    (id) => {
+      if (!id || !window.__pv) return;
+      window.__pv.play(id);
+      switchTo(id);
+      setFollow(true);
+      setDrawer(false);
+      setChangeRef("working");
+    },
+    [switchTo],
+  );
+  useEffect(() => {
+    let live = true;
+    window.__pv?.ready.then((list) => {
+      if (!live) return;
+      setSims(list);
+      if (list.length && !initial.current.project) playSim(list[0].id); // a first visit starts one
+    });
+    return () => {
+      live = false;
+    };
+  }, [playSim]);
+  const toggleChanges = () => {
+    const next = changesButton({ drawer, changeRef });
+    setDrawer(next.drawer);
+    if (next.changeRef !== changeRef) {
+      setChangeRef(next.changeRef);
+      setTour(null);
+      setPlaying(false);
+    }
+  };
   const pickChange = (ref) => {
     setChangeRef(ref === changeRef ? null : ref);
     setTour(null);
@@ -349,6 +382,16 @@ export default function App() {
         ) : (
           <span className="repo">{project?.name}</span>
         )}
+        {sims.length > 0 && (
+          <select className="sim" value="" onChange={(e) => playSim(e.target.value)} title="Watch a recorded session: the prompt, then each file Claude edits">
+            <option value="">▶ Simulation</option>
+            {sims.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
+          </select>
+        )}
         {projects.length > 0 && (
           <label className="follow" title="Follow the work: switch to the project that is changing, and fly to the file the AI is editing">
             <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> follow
@@ -361,7 +404,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button type="button" className={`changes-btn ${drawer || changeRef ? "on" : ""}`} onClick={() => setDrawer((d) => !d)} title="What changed, where, why and what it affects">
+        <button type="button" className={`changes-btn ${drawer || changeRef ? "on" : ""}`} onClick={toggleChanges} title="What changed, where, why and what it affects">
           Changes{liveCount > 0 && <span className="pill">{liveCount} live</span>}
         </button>
         <button type="button" className="mode" title="Switch between the 2.5D city and the flat map" onClick={() => setMode((m) => (m === "3d" ? "2d" : "3d"))}>

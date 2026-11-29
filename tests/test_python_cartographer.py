@@ -316,6 +316,30 @@ def test_sql_tables_reads_writes_and_ctes_are_not_tables(world):
     assert all(e["certainty"] == "pattern" for e in w.edges("reads") + w.edges("writes"))
 
 
+def test_lowercase_sql_is_found_but_plain_sentences_are_not(world):
+    w = world(
+        {
+            "shop.py": """
+            def recent(con):
+                return con.execute("select * from orders o join customers c on o.cid = c.id")
+
+            def tidy(con):
+                con.execute("delete from carts where age > 30")
+
+            def note():
+                return "Select a size from the list, then update your cart."
+            """
+        }
+    )
+    reads = {(e["source"], e["target"]) for e in w.edges("reads")}
+    writes = {(e["source"], e["target"]) for e in w.edges("writes")}
+    assert ("py:shop.recent", "table:orders") in reads
+    assert ("py:shop.recent", "table:customers") in reads
+    assert ("py:shop.tidy", "table:carts") in writes
+    assert "table:the" not in w.nodes  # a sentence, not SQL
+    assert "table:list" not in w.nodes
+
+
 def test_tests_are_marked_and_their_calls_recorded(world):
     w = world(
         {
