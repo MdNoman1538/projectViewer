@@ -67,6 +67,10 @@ def main(argv: list[str] | None = None) -> int:
     rc.add_argument("--title", default="", help='name shown in the demo, e.g. "A bug fix"')
     rc.add_argument("--port", type=int, default=8765)
     rc.add_argument("--cache-dir", type=Path, help="cache location (default: ~/.cache/projectviewer)")
+    rv = sub.add_parser(
+        "review", help="Show every prompt and file a recorded session would publish (read before publishing)"
+    )
+    rv.add_argument("session", type=Path, help="a file written by `projectviewer record`")
     a = sub.add_parser("add", help="Subscribe a repository (shown in the viewer)")
     a.add_argument("root", type=Path)
     r = sub.add_parser("remove", help="Unsubscribe a repository (by id or path)")
@@ -113,6 +117,15 @@ def main(argv: list[str] | None = None) -> int:
                 ap.error(f"not a directory: {root}")
         counts = export_static(args.roots, args.output, replays=args.replay)
         print(f"exported {counts['projects']} project(s), {counts['files']} data files -> {args.output}")
+        return 0
+
+    if args.cmd == "review":
+        from projectviewer.record import review
+
+        try:
+            print(review(args.session))
+        except (OSError, ValueError) as exc:
+            ap.error(str(exc))
         return 0
 
     if args.cmd == "record":

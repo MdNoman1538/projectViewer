@@ -112,3 +112,32 @@ def load(path: Path) -> tuple[dict, list[dict]]:
     if not lines or lines[0].get("kind") != "start":
         raise ValueError(f"not a projectViewer session recording: {path}")
     return lines[0], [s for s in lines[1:] if s.get("kind") == "step"]
+
+
+def review(path: Path) -> str:
+    """Everything a session would publish, in reading order: each prompt word for word, then every
+    file whose content goes online. Read it before you publish (`projectviewer review <session>`)."""
+    start, steps = load(path)
+    files = set(start.get("files", {}))
+    prompts = 0
+    out = [f"{start['title']}  ({start['project']} @ {start['base'][:8]})", ""]
+    if start.get("files"):
+        out.append("uncommitted at the start: " + ", ".join(sorted(start["files"])))
+    for i, st in enumerate(steps, 1):
+        if st.get("prompt"):
+            prompts += 1
+            out.append(f"{i:3}. prompt: {json.dumps(st['prompt'], ensure_ascii=False)}")
+        elif st.get("event") == "Stop":
+            out.append(f"{i:3}. finished a turn")
+        else:
+            out.append(f"{i:3}. {st.get('tool') or st.get('event', 'step')} {st.get('file', '')}".rstrip())
+        for rel in sorted(st.get("files", {})):
+            files.add(rel)
+            out.append(f"       saves {rel}")
+    out += [
+        "",
+        f"{len(steps)} steps, {prompts} prompt{'s' * (prompts != 1)}, "
+        f"{len(files)} file{'s' * (len(files) != 1)} published:",
+    ]
+    out += [f"  {rel}" for rel in sorted(files)]
+    return "\n".join(out)

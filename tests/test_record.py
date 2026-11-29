@@ -5,7 +5,7 @@ import subprocess
 import urllib.request
 
 from projectviewer.export import DATA_DIR, export_static, static_key
-from projectviewer.record import Recorder, load
+from projectviewer.record import Recorder, load, review
 from projectviewer.server import make_server
 
 
@@ -108,3 +108,13 @@ def test_export_turns_a_session_into_a_playable_demo_project(tmp_path):
     assert {"shop/tax.py", "shop/cart.py"} <= set(live["files"])
     for f in (out / DATA_DIR).rglob("*.json"):
         assert str(tmp_path) not in f.read_text(), f
+
+
+def test_review_lists_every_prompt_and_file_before_publishing(tmp_path):
+    root = make_shop(tmp_path)
+    text = review(record_session(tmp_path, root))
+    assert "A new feature added" in text and "shop" in text
+    assert '"add tax"' in text  # every prompt, word for word
+    for rel in ("shop/draft.py", "shop/tax.py", "shop/cart.py"):  # every file that would be published
+        assert rel in text
+    assert "3 files" in text and "1 prompt" in text
