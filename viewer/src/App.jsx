@@ -132,6 +132,8 @@ export default function App() {
   const [tour, setTour] = useState(null); // index into the tour steps, or null
   const [playing, setPlaying] = useState(false);
   const [query, setQuery] = useState("");
+  // Simulations: recorded AI sessions the hosted demo can replay (none when running locally).
+  const [sims, setSims] = useState([]);
   const [viewState, setViewState] = useState(null);
 
   // ---------------------------------------------------------------- which project
@@ -300,6 +302,28 @@ export default function App() {
     const t = setTimeout(() => showStep(tour + 1), TOUR_MS);
     return () => clearTimeout(t);
   }, [playing, tour, steps.length, showStep]);
+  const playSim = useCallback(
+    (id) => {
+      if (!id || !window.__pv) return;
+      window.__pv.play(id);
+      switchTo(id);
+      setFollow(true);
+      setDrawer(false);
+      setChangeRef("working");
+    },
+    [switchTo],
+  );
+  useEffect(() => {
+    let live = true;
+    window.__pv?.ready.then((list) => {
+      if (!live) return;
+      setSims(list);
+      if (list.length && !initial.current.project) playSim(list[0].id); // a first visit starts one
+    });
+    return () => {
+      live = false;
+    };
+  }, [playSim]);
   const toggleChanges = () => {
     const next = changesButton({ drawer, changeRef });
     setDrawer(next.drawer);
@@ -357,6 +381,16 @@ export default function App() {
           </select>
         ) : (
           <span className="repo">{project?.name}</span>
+        )}
+        {sims.length > 0 && (
+          <select className="sim" value="" onChange={(e) => playSim(e.target.value)} title="Watch a recorded session: the prompt, then each file Claude edits">
+            <option value="">▶ Simulation</option>
+            {sims.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
+          </select>
         )}
         {projects.length > 0 && (
           <label className="follow" title="Follow the work: switch to the project that is changing, and fly to the file the AI is editing">

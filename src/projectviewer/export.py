@@ -42,22 +42,88 @@ def static_key(what: str, **params: str) -> str:
     return _SAFE.sub(lambda m: f"~{ord(m.group(0)):x}", key)
 
 
-# Mirrors static_key in the browser. "events" always answers the snapshot's (empty) feed.
+# Mirrors static_key in the browser. "events" answers the snapshot's (empty) feed, except for a
+# simulation: a recorded session (export_replay) played on the visitor's clock. While one plays, its
+# project answers with the state of the current step, and its events appear as they happen.
+# window.__pv lets the viewer list the simulations and start one.
 SHIM = """<script>
 (() => {
   const real = window.fetch.bind(window);
   const safe = (s) => s.replace(/[^A-Za-z0-9._-]/g, (c) => "~" + c.charCodeAt(0).toString(16));
-  window.fetch = (input, init) => {
+  const url = (key) => new URL("__DATA__/" + key + ".json", document.baseURI);
+  const reply = (obj) => new Response(JSON.stringify(obj), { headers: { "Content-Type": "application/json" } });
+  const sims = {};
+  let playing = null; // { id, t0 }
+  const ready = real(url("projects")).then((r) => r.json()).then(async (ps) => {
+    for (const p of ps) if (p.replay) sims[p.id] = await (await real(url("p/" + safe(p.id) + "/replay"))).json();
+    return ps;
+  });
+  // Steps done so far: [{ ...event, at }] (all of them, without times, when not playing).
+  const done = (id) => {
+    const r = sims[id];
+    if (!playing || playing.id !== id) return { k: r.steps.length - 1, events: [] };
+    const now = Date.now();
+    let at = playing.t0, k = -1;
+    const events = [];
+    for (const s of r.steps) {
+      at += s.ms;
+      if (at > now) break;
+      k += 1;
+      events.push({ ...s.event, at });
+      at += s.hold || 0;
+    }
+    return { k, events };
+  };
+  const stateOf = (id) => {
+    const { k } = done(id);
+    return k < 0 ? 0 : sims[id].steps[k].state;
+  };
+  window.__pv = {
+    ready: ready.then(() => Object.values(sims).map((r) => ({ id: r.id, title: r.title }))),
+    play: (id) => {
+      if (sims[id]) playing = { id, t0: Date.now() };
+    },
+  };
+  const simAnswer = (id, what, q) => {
+    const r = sims[id];
+    const st = stateOf(id);
+    const pre = "p/" + safe(id) + "/";
+    const file = q.get("file");
+    if (what === "version") return reply({ version: r.states[st].version });
+    if (what === "events") {
+      const since = Number(q.get("since") || 0);
+      return reply(done(id).events.filter((e) => e.at > since));
+    }
+    if (what === "world") return real(url(pre + "s" + st + "/world"));
+    if (what === "source" && file) {
+      let j = st;
+      while (j > 0 && !r.states[j].sources.includes(file)) j -= 1;
+      return real(url(pre + "s" + j + "/" + safe("source--" + file)));
+    }
+    if ((what === "changes" || what === "diff") && q.get("ref") === "working")
+      return real(url(pre + "s" + st + "/" + safe(what + "--working" + (file ? "--" + file : ""))));
+    return real(url(pre + safe(what)));
+  };
+  window.fetch = async (input, init) => {
     const u = new URL(typeof input === "string" ? input : input.url, location.href);
     const m = u.pathname.match(/\\/api\\/(?:projects|p\\/([^/]+)\\/(\\w+))$/);
     if (!m) return real(input, init);
-    let key = "projects";
-    if (m[1]) {
-      const q = u.searchParams;
-      key = "p/" + safe(decodeURIComponent(m[1])) + "/" +
-        safe(m[2] + (m[2] !== "events" && q.get("ref") ? "--" + q.get("ref") : "") + (q.get("file") ? "--" + q.get("file") : ""));
+    const q = u.searchParams;
+    if (!m[1]) {
+      const ps = await ready;
+      return reply(ps.map((p) => {
+        if (!sims[p.id]) return p;
+        const evs = done(p.id).events;
+        const last = evs.length ? evs[evs.length - 1].at : 0;
+        return { ...p, version: sims[p.id].states[stateOf(p.id)].version, last_change: last, last_activity: last };
+      }));
     }
-    return real(new URL("__DATA__/" + key + ".json", document.baseURI), init);
+    const id = decodeURIComponent(m[1]);
+    await ready;
+    if (sims[id]) return simAnswer(id, m[2], q);
+    const key = "p/" + safe(id) + "/" +
+      safe(m[2] + (m[2] !== "events" && q.get("ref") ? "--" + q.get("ref") : "") + (q.get("file") ? "--" + q.get("file") : ""));
+    return real(url(key), init);
   };
 })();
 </script>""".replace("__DATA__", DATA_DIR)
@@ -146,11 +212,11 @@ def export_replay(session: Path, roots: list[Path], write, web: Path) -> dict:
 
         try:
             snapshot(start.get("files", {}), first=True)
-            plan, last = [], start["at"]
+            plan, last = [], None  # the first step comes shortly after the replay starts
             for st in steps:
                 if st.get("files"):
                     snapshot(st["files"], first=False)
-                gap = max(STEP_MS[0], min(STEP_MS[1], st["at"] - last))
+                gap = STEP_MS[0] if last is None else max(STEP_MS[0], min(STEP_MS[1], st["at"] - last))
                 last = st["at"]
                 ev = {k: st[k] for k in ("event", "tool", "file", "prompt") if st.get(k)}
                 plan.append({"ms": gap, "state": len(states) - 1, "event": ev})
@@ -162,7 +228,7 @@ def export_replay(session: Path, roots: list[Path], write, web: Path) -> dict:
         finally:
             srv.shutdown()
             srv.server_close()
-    name = start["project"]
+    name = f"{start['project']} · {start['title']}"
     return {
         "id": rid,
         "name": name,

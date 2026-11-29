@@ -360,7 +360,8 @@ button.primary {
   color: var(--dim);
   width: 55%;
 }
-.project {
+.project,
+.sim {
   font: inherit;
   color: var(--text);
   background: #0f1622;
@@ -551,4 +552,9 @@ button.primary {
 }
 .activity-row.fresh {
   color: #ffd0d0;
+}
+.sim {
+  border-color: #3b6ea8;
+  color: #cfe3ff;
+  cursor: pointer;
 }
